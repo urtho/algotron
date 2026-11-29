@@ -29,17 +29,13 @@ Version 2 adds realtime chain statistics:
 - **Proposer ring, moments**: the current proposer on a ring in the globe's corner, and a
   banner for bursts, slow rounds and nodes that drop or recover
 - **Status**: synced / lagging / behind / no answer (with the reason), IPv6 reachability per host
-- **Swap pop-ups**: every routed mainnet swap (Haystack, LiquiHog, Folks, Pact, Tinyman routers ...) pops up over the
-  dashboard as a circuit board: identity discs for the input and output assets, one lane per main path with its share
-  and DEX, the small hops on a tail bus. Fed by the swap feed publisher on etl (`POST /api/swaps/ingest`, bearer
-  `RANK_TOKEN`), about 4 minutes behind the chain: 1 s at rest, 6 s of animation, 3 s holding the result, the widest
-  waiting swap next; the SWAPS switch turns them off per browser
 - **Boot terminal**: Encom-style discovery sequence on first load
 - **Permissionless**: DNS SRV records and the public block endpoint are all it needs
 
 ## Live instance
 
-https://algotron.algo.green
+https://algotron.algo.green (a compose stack behind a Cloudflare tunnel; the validator leagues and the swap pop-ups of
+November 2026 moved to [algographs](https://g.nodely.io/leagues) and were removed from here on 2026-11-29)
 
 ## Stack
 
@@ -83,9 +79,6 @@ Environment variables, all optional:
 | `FAST_POLL_MS`         | `100`                                      | Pause while a block is due (polled propagation resolution)                                                                |
 | `BACKFILL_BLOCKS`      | `240`                                      | Blocks loaded at start to fill the charts                                                                                 |
 | `AVMONITOR_URL`        | unset                                      | avmonitor v2 base URL; unset means polled propagation                                                                     |
-| `AVMONITOR_PUBLIC_URL` | `AVMONITOR_URL` when it is `wss://`        | the same feed as a browser reaches it, for a visitor's own votes; `off` disables; a `ws://` `AVMONITOR_URL` is never sent |
-| `RANK_TOKEN`           | unset                                      | bearer for `POST /api/rank/ingest` (validator ranking snapshot); unset means the endpoint answers 404                     |
-| `RANK_FILE`            | unset                                      | development: a snapshot file served until the first POST arrives                                                          |
 
 The label and explorer are sent to the browser at runtime, so one image serves any network.
 
@@ -108,42 +101,6 @@ Everything comes from `http://{ip}:{port}/v1/{genesis-id}/block/{round in base 3
 A node is marked **no answer** after three failed requests in a row. That is a statement about the path
 from the machine running Algotron: a relay behind a firewall that drops this host looks the same as a
 relay that is down. The card shows the reason (`timeout`, `refused`, `http 503`).
-
-## Validator leagues (optional)
-
-`#leagues` shows a ranking of validators that send telemetry: weekly seasons, four stake leagues, one table per
-category. The ranking is computed elsewhere and POSTed to `/api/rank/ingest` as one snapshot (bearer `RANK_TOKEN`);
-`GET /api/rank/latest` serves that same body to everybody. A visitor's own node is found in it in the browser
-(telemetry GUID, its last 12 characters, or an `@alias`) and remembered in `localStorage` only, so no request ever
-names a node. `#leagues/<12 characters>` opens on a node; the fragment is not sent to the server either.
-
-**Proving a node is yours.** When the snapshot carries `own` (a public key per node), a pinned node gets
-"prove it's yours": the visitor types the first 8 characters of the node's telemetry GUID, of which the ranking
-shows only the last 12. The page turns them into the node's signing key (argon2id, salt `algotron-own-v1:<id>`,
-cost from the snapshot: about half a second on a desktop, more on a phone; then Ed25519) and compares its public
-half with the snapshot's. With the key the visitor signs one line (a handle, a text someone asked for) and gets a
-link, `#verify/<statement>`; whoever opens it checks the signature in their own browser against the same snapshot
-and sees the node's places. No account is involved, and neither the 8 characters, the key nor the statement is
-ever sent to the server (the statement travels in the fragment). The key is not stored: it is gone when the page
-closes. What a valid statement shows is knowledge of the GUID's first 8 characters, no more: relays a node
-connects to receive the whole GUID, and 8 characters can be guessed by brute force at a cost (one guess costs
-one slow hash). Code: `frontend/src/own.ts`; the publisher derives the same keys with `node:crypto`, and
-`backend/test/own.test.ts` holds a fixed vector for both.
-
-**Your own votes.** The ranking does not say which accounts a node votes with, so a pinned node takes an optional
-list of voting addresses, kept in `localStorage` like the pins. While there is at least one, the page opens
-avmonitor's public stream itself (`AVMONITOR_PUBLIC_URL`, `/v2/stream?level=summary&fmt=bin`, about 1.6 KB/s): it
-lists every account's proposal, soft and cert vote of each round with the moment it first reached any relay. The
-stream is the same for everybody and the visitor's accounts are found in it in the browser (by the voter labels, the
-first and last characters of an address), so no request says whose votes are wanted. On the monitor:
-
-- **Arrival curves, by address**: a green dot where each of those votes joined its curve, with a ring round a
-  proposal of theirs that won the round. The tooltip gives the time and the place among the round's votes.
-- **Proposals box chart**: a green dot on the round's box for each of their proposals, ringed when it won.
-
-Marks exist for the rounds since the page opened (the stream has no history). A relay forwards a proposal only if
-it beats the best it has seen, so a losing proposal is marked only when some relay passed it on. Each address
-shows whether the stream knows it as a voter; its checksum is not verified.
 
 ## avmonitor feed (optional)
 
