@@ -222,7 +222,7 @@ export function Globe({ nodes, wave }: Props) {
     const LOGO_RIGHT = 12;
     const LOGO_BOTTOM = 72;
     // In a short cell there is no room between the proposer ring and the key: stats.css then sets --logo-side to
-    // left (the podium is hidden there) and the logo stands in the lower-left corner
+    // left and the logo stands in the lower-left corner
     const LOGO_MARGIN = 16;
     const placeLogo = (cw: number, ch: number) => {
       if (getComputedStyle(container).getPropertyValue('--logo-side').trim() === 'left')

@@ -127,11 +127,6 @@ export interface AppConfig {
   pollMs: number;
   /** Where propagation figures come from: block-endpoint polling, or avmonitor's gossip vote timing */
   propSource: 'poll' | 'avmonitor';
-  /**
-   * avmonitor's v2 base URL as a browser reaches it. The page reads it directly, and only when the visitor has
-   * given voting addresses for a pinned node, to mark that node's votes. Unset: no such marks.
-   */
-  avstream?: string;
 }
 
 export interface LogLine {
@@ -165,96 +160,4 @@ export type ServerMessage =
   | { type: 'wave'; wave: Wave }
   | { type: 'block'; block: BlockStat }
   | { type: 'block_patch'; round: number; patch: Partial<BlockStat> }
-  | ({ type: 'log' } & LogLine)
-  /** A routed swap that just happened on chain (swap feed publisher, about 4 min behind the chain) */
-  | { type: 'swap'; swap: LiveSwap };
-
-/** One hop of a routed swap: asset in → asset out through one pool, valued in USD */
-export interface LiveHop {
-  a: string;
-  b: string;
-  usd: number;
-  /** TINYMAN, PACT, PACT STABLE, HUMBLE, FOLKS ... */
-  venue: string;
-}
-
-/**
- * A routed swap as the swap feed publisher sends it (from mainnet_agg.swaps on dw2): the swapper's net input and
- * output and every hop. No account address.
- */
-export interface LiveSwap {
-  txid: string;
-  round: number;
-  /** Unix seconds of the block */
-  ts: number;
-  /** Router name, e.g. Haystack */
-  router: string;
-  inSym: string;
-  outSym: string;
-  inAmt: number;
-  outAmt: number;
-  usd: number;
-  hops: LiveHop[];
-}
-
-/**
- * Validator ranking, as the valrank publisher sends it: one snapshot for everybody. A client finds its own node in
- * it locally, so no request ever names a node.
- */
-export interface RankSnapshot {
-  v: 1;
-  /** `title` is the league's name (Spark, Arc ...); `name` describes its stake range */
-  leagues: { id: string; name: string; title?: string; min: number; max: number | null }[];
-  /** `medals`: awarded every season, once per release, or never (rank and badges only) */
-  categories: {
-    id: string;
-    name: string;
-    shows: 'rank' | 'ms' | 'days' | 'hours';
-    medals?: 'season' | 'release' | 'never';
-  }[];
-  /** The stable release the upgrade category is about; only the season `medal_season` awards its medals */
-  release?: { version: string; started: string; medal_season: string } | null;
-  /** Oldest first; the last one is the running season */
-  seasons: RankSeason[];
-  /** Keys for proving that one runs a node; absent in a snapshot from before they existed */
-  own?: RankOwn;
-}
-
-/**
- * A public key per node ID (Ed25519, base64url). The private key is argon2id of the first 8 characters of the
- * node's telemetry GUID, salt `algotron-own-v1:<id>`, one lane, `mem` KiB and `passes` passes, 32 bytes out: whoever
- * knows those 8 characters can derive it on their own device and sign with it.
- */
-export interface RankOwn {
-  v: 1;
-  mem: number;
-  passes: number;
-  keys: Record<string, string>;
-}
-
-export interface RankSeason {
-  /** Monday the season starts on, UTC, YYYY-MM-DD */
-  wk: string;
-  computed: string;
-  final: boolean;
-  nodes: RankNode[];
-}
-
-/** [rank in league, nodes ranked in league, medal 0-3, home badge, OS badge, value or null] */
-export type RankCell = [number, number, number, number, number, number | null];
-
-export interface RankNode {
-  /** Last 12 characters of the node's telemetry GUID */
-  id: string;
-  /** Set when the node's telemetry name starts with @ */
-  alias?: string;
-  league: string;
-  home: number;
-  /** More than 4 voting accounts: ranked, no medals or badges */
-  over: number;
-  /** Only on nodes that hold an OS badge */
-  os?: string;
-  /** Days since the node first sent telemetry */
-  tenure: number;
-  c: Record<string, RankCell>;
-}
+  | ({ type: 'log' } & LogLine);

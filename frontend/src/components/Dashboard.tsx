@@ -1,6 +1,4 @@
 import { useMemo } from 'react';
-import { useMyVotes, useMyVotesFeed } from '../avstream.ts';
-import { allAddresses, useMine } from '../mine.ts';
 import type { AppState } from '../state.ts';
 import {
   blockTimeSeries,
@@ -19,7 +17,6 @@ import { Globe } from './Globe.tsx';
 import { HexWall } from './HexWall.tsx';
 import { Kpis } from './Kpis.tsx';
 import { Moments } from './Moments.tsx';
-import { Podium } from './Podium.tsx';
 import { ProposerRing } from './ProposerRing.tsx';
 import { RoundClock } from './RoundClock.tsx';
 import { VoteBoxes } from './VoteBoxes.tsx';
@@ -60,13 +57,6 @@ export function Dashboard({ state }: { state: AppState }) {
     };
   }, [blocks]);
 
-  // a visitor who gave voting addresses for a pinned node gets their own votes marked: the page reads them
-  // from the public vote stream itself, so nothing about the visitor reaches this site's server
-  const me = useMine();
-  const addresses = useMemo(() => allAddresses(me), [me]);
-  useMyVotesFeed(config.avstream, addresses);
-  const myVotes = useMyVotes().rounds;
-
   const newest = blocks[blocks.length - 1];
   const av = config.propSource === 'avmonitor';
   const plan = useMemo(() => wavePlan(state.wave), [state.wave]);
@@ -80,8 +70,8 @@ export function Dashboard({ state }: { state: AppState }) {
           {config.networkLabel} · v{config.version}
         </span>
         <nav className="topbar-nav" aria-label="Views and related sites">
-          <a href="#leagues" className="topbar-nav-own">
-            VALIDATOR LEAGUES
+          <a href="https://g.nodely.io/leagues" target="_blank" rel="noreferrer" className="topbar-nav-own">
+            VALIDATOR LEAGUES · ALGOGRAPHS
           </a>
           <a href="https://algo.green" target="_blank" rel="noreferrer">
             ALGO.GREEN
@@ -124,7 +114,6 @@ export function Dashboard({ state }: { state: AppState }) {
               connected={state.connected}
             />
             <ProposerRing rows={proposers} newest={newest} color={C.line} />
-            <Podium />
           </div>
         </div>
 
@@ -181,13 +170,13 @@ export function Dashboard({ state }: { state: AppState }) {
           </div>
 
           <div className="dash-bottom">
-            <VoteBoxes blocks={blocks} colors={C.kinds} mine={myVotes} />
+            <VoteBoxes blocks={blocks} colors={C.kinds} />
           </div>
         </div>
       </div>
 
       <div className="dash-band">
-        <VoteCurves wave={state.wave} colors={C.kinds} mine={myVotes} />
+        <VoteCurves wave={state.wave} colors={C.kinds} />
       </div>
     </div>
   );

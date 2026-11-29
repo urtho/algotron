@@ -21,21 +21,6 @@ export const HISTORY_BLOCKS = num(env.HISTORY_BLOCKS, 400);
 export const BACKFILL_BLOCKS = num(env.BACKFILL_BLOCKS, 240);
 /** avmonitor v2 base URL, e.g. ws://avmonitor.ts.v.nodely.io:8080. Unset: propagation comes from polling. */
 export const AVMONITOR_URL = env.AVMONITOR_URL ?? '';
-/**
- * The same feed as a visitor's browser reaches it: the page reads it to mark the visitor's own votes. Unset or
- * empty: a `wss://` AVMONITOR_URL is taken to be public, any other (a private `ws://` address) is not handed to
- * the page. `off`: never.
- */
-const avPublic = env.AVMONITOR_PUBLIC_URL?.trim() ?? '';
-export const AVMONITOR_PUBLIC_URL =
-  avPublic === 'off' ? '' : avPublic || (AVMONITOR_URL.startsWith('wss://') ? AVMONITOR_URL : '');
-/**
- * Bearer the publishers on etl send: the valrank ranking snapshot and the swap feed. Unset: POST /api/rank/ingest
- * and /api/swaps/ingest answer 404.
- */
-export const RANK_TOKEN = env.RANK_TOKEN ?? '';
-/** Development: a snapshot file to serve until the first POST arrives */
-export const RANK_FILE = env.RANK_FILE ?? '';
 export const DNS_SERVERS = (env.DNS_SERVERS ?? '1.1.1.1,1.0.0.1').split(',').map((s) => s.trim());
 
 export const appConfig: AppConfig = {
@@ -46,5 +31,4 @@ export const appConfig: AppConfig = {
   explorer: (env.EXPLORER ?? env.VITE_EXPLORER ?? 'https://allo.info').replace(/\/$/, ''),
   pollMs: FAST_POLL_MS,
   propSource: AVMONITOR_URL ? 'avmonitor' : 'poll',
-  avstream: AVMONITOR_URL && AVMONITOR_PUBLIC_URL ? AVMONITOR_PUBLIC_URL.replace(/\/$/, '') : undefined,
 };

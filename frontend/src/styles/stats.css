@@ -103,8 +103,8 @@
   border-color: var(--cyan);
   outline: none;
 }
-/* The ways into the validator leagues, the button here and the podium on the globe (.podium): a light-cycle trail
-   runs round the frame and a glint crosses the text. */
+/* The way to the validator leagues (now on algographs): a light-cycle trail runs round the frame and a glint
+   crosses the text. */
 @property --trail {
   syntax: "<angle>";
   inherits: false;
@@ -127,8 +127,7 @@
   animation: leagues-pulse 3.2s ease-in-out infinite;
 }
 /* the trail: a bright head with a fading tail, drawn only on the 1px frame */
-.topbar-nav .topbar-nav-own::before,
-.podium::before {
+.topbar-nav .topbar-nav-own::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -152,8 +151,7 @@
   pointer-events: none;
 }
 /* the glint */
-.topbar-nav .topbar-nav-own::after,
-.podium::after {
+.topbar-nav .topbar-nav-own::after {
   content: "";
   position: absolute;
   top: 0;
@@ -195,14 +193,10 @@
 @media (prefers-reduced-motion: reduce) {
   .topbar-nav .topbar-nav-own,
   .topbar-nav .topbar-nav-own::before,
-  .topbar-nav .topbar-nav-own::after,
-  .podium,
-  .podium::before,
-  .podium::after {
+  .topbar-nav .topbar-nav-own::after {
     animation: none;
   }
-  .topbar-nav .topbar-nav-own::after,
-  .podium::after {
+  .topbar-nav .topbar-nav-own::after {
     display: none;
   }
 }
@@ -762,144 +756,11 @@
   aspect-ratio: 1;
   display: block;
 }
-/* League leaders, bottom left of the globe: one medal category at a time.
-   Framed like the VALIDATOR LEAGUES button: the trail and the glint are the rules next to .topbar-nav-own.
-   The globe cell must not become a query container: Chrome then restarts these animations about twice a second. */
-.podium {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  z-index: 20;
-  width: 260px;
-  /* the 1px frame is an inset shadow, not a border, so the trail is drawn on it */
-  padding: 9px 11px 8px;
-  font-size: 11px;
-  background: rgba(0, 6, 15, 0.86);
-  box-shadow:
-    inset 0 0 0 1px var(--border2),
-    0 0 10px rgba(0, 204, 255, 0.25);
-  overflow: hidden;
-  animation: leagues-pulse 3.2s ease-in-out infinite;
-}
-.podium:hover,
-.podium:focus-within {
-  box-shadow:
-    inset 0 0 0 1px var(--cyan),
-    0 0 18px rgba(0, 204, 255, 0.6);
-}
-.podium-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  color: var(--ink-muted);
-}
-.podium-dots i {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-left: 4px;
-  border: 1px solid var(--border2);
-}
-.podium-dots i.on {
-  background: var(--cyan);
-  border-color: var(--cyan);
-}
-.podium-cat {
-  margin: 3px 0 5px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--cyan);
-  text-shadow: 0 0 8px rgba(0, 204, 255, 0.5);
-  animation: podium-in 0.5s ease-out;
-}
-.podium-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 2px 0;
-  border-top: 1px solid var(--border);
-  white-space: nowrap;
-}
-.podium-league {
-  flex: 0 0 52px;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: var(--ink-muted);
-}
-.podium-row a {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--ink);
-  text-decoration: none;
-}
-.podium-row a::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: #e8b923;
-}
-.podium-row a:hover,
-.podium-row a:focus-visible {
-  color: var(--cyan);
-  outline: none;
-}
-.podium-more,
-.podium-none {
-  font-size: 10px;
-  color: var(--ink-muted);
-}
-.podium-all {
-  display: block;
-  margin-top: 5px;
-  padding-top: 5px;
-  border-top: 1px solid var(--border);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: var(--ink-muted);
-  text-decoration: none;
-}
-.podium-all:hover,
-.podium-all:focus-visible {
-  color: var(--cyan);
-  outline: none;
-}
-/* The globe cell is 36% of the window wide. Under about 1680 px the podium (260 px) and the wave key (300 px) do not
-   fit side by side, so the podium stands above the key's line. Media queries, not container queries: see .podium. */
-@media (max-width: 1680px) {
-  .podium {
-    bottom: 72px;
-  }
-}
-/* Standing there it would cover half the globe in a cell under about 440 px tall, so it goes. The KPI strip is two
-   rows up to 1500 px (about 290 px), one row above (about 100 px). Narrower than 1100 px it would meet the logo. */
-@media (max-width: 1500px) and (max-height: 1060px), (max-width: 1680px) and (max-height: 795px),
-  (max-height: 640px), (max-width: 1100px) {
-  .podium {
-    display: none;
-  }
-}
-/* A cell too short for the ring, the logo and the key on the right: the logo takes the lower-left corner, which the
-   podium has left by then. Globe.tsx reads --logo-side. */
+/* A cell too short for the ring, the logo and the key on the right: the logo takes the lower-left corner.
+   Globe.tsx reads --logo-side. */
 @media (max-width: 1500px) and (max-height: 919px), (max-height: 640px) {
   .globe-cell {
     --logo-side: left;
-  }
-}
-@keyframes podium-in {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .podium-cat {
-    animation: none;
   }
 }
 /* what the globe does and does not show */
